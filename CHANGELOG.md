@@ -1,3 +1,12 @@
+## [8.1.17](https://github.com/forcedotcom/source-tracking/compare/8.1.16...8.1.17) (2026-12-04)
+
+
+### Bug Fixes
+
+* regen yarn.lock @W-25133437@ ([#922](https://github.com/forcedotcom/source-tracking/issues/922)) ([bf51cf3](https://github.com/forcedotcom/source-tracking/commit/bf51cf306a9d1dc544458743690c134e61ca929a))
+
+
+
 ## [8.1.16](https://github.com/forcedotcom/source-tracking/compare/8.1.15...8.1.16) (2026-10-29)
 
 
