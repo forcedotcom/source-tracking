@@ -61,31 +61,34 @@ export const excludeLwcLocalOnlyTest = (filePath: string): boolean =>
  * Verify that a filepath starts exactly with a complete parent path
  * ex: '/foo/bar-extra/baz'.startsWith('foo/bar') would be true, but this function understands that they are not in the same folder
  */
-export const pathIsInFolder =
-  (folder: string) =>
-  (filePath: string): boolean => {
-    // empty paths should not match anything; an empty folder would normalize to '/' and match everything
-    if (!folder || !filePath) {
-      return false;
-    }
-    if (folder === filePath) {
-      return true;
-    }
+export const pathIsInFolder = (folder: string): ((filePath: string) => boolean) => pathIsInAnyFolder([folder]);
 
+/**
+ * pathIsInFolder for many folders at once.
+ * Each folder is prepared once and each file is normalized once, so one matcher stays cheap across many files.
+ */
+export const pathIsInAnyFolder = (folders: string[]): ((filePath: string) => boolean) => {
+  // empty paths should not match anything; an empty folder would normalize to '/' and match everything
+  const prepared = folders.filter(nonEmptyStringFilter).map((folder) => {
     // use sep to ensure a folder like foo will not match a filePath like foo-bar
     // comparing foo/ to foo-bar/ ensure this.
     const normalizedFolderPath = normalize(`${folder}${sep}`);
-    const normalizedFilePath = normalize(`${filePath}${sep}`);
-    if (normalizedFilePath.startsWith(normalizedFolderPath)) {
-      return true;
-    }
+    return { normalizedFolderPath, folderParts: normalizedFolderPath.split(sep).filter(nonEmptyStringFilter) };
+  });
 
+  return (filePath: string): boolean => {
+    if (!filePath) {
+      return false;
+    }
+    const normalizedFilePath = normalize(`${filePath}${sep}`);
     const filePathParts = normalizedFilePath.split(sep).filter(nonEmptyStringFilter);
-    return normalizedFolderPath
-      .split(sep)
-      .filter(nonEmptyStringFilter)
-      .every((part, index) => part === filePathParts[index]);
+    return prepared.some(
+      ({ normalizedFolderPath, folderParts }) =>
+        normalizedFilePath.startsWith(normalizedFolderPath) ||
+        folderParts.every((part, index) => part === filePathParts[index])
+    );
   };
+};
 
 /** just like pathIsInFolder but with the parameter order reversed for iterating a single file against an array of folders */
 export const folderContainsPath =

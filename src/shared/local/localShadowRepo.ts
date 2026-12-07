@@ -21,7 +21,7 @@ import { NamedPackageDir, Lifecycle, Logger, SfError } from '@salesforce/core';
 import { env } from '@salesforce/kit';
 import git from 'isomorphic-git';
 import { RegistryAccess } from '@salesforce/source-deploy-retrieve';
-import { chunkArray, excludeLwcLocalOnlyTest, folderContainsPath } from '../functions';
+import { chunkArray, excludeLwcLocalOnlyTest, pathIsInAnyFolder } from '../functions';
 import { filenameMatchesToMap, getLogMessage, getMatches } from './moveDetection';
 import { StatusRow } from './types';
 import { isDeleted, isAdded, toFilenames, IS_WINDOWS, FILE, HEAD, WORKDIR, ensurePosix } from './functions';
@@ -392,9 +392,9 @@ const packageDirToRelativePosixPath =
 
 const normalize = (filepath: string): string => path.normalize(filepath);
 
-const fileFilter =
-  (packageDirs: string[]) =>
-  (f: string): boolean =>
+const fileFilter = (packageDirs: string[]): ((f: string) => boolean) => {
+  const inPackageDir = pathIsInAnyFolder(packageDirs);
+  return (f: string): boolean =>
     // no hidden files
     !f.includes(`${path.sep}.`) &&
     // no node_modules (e.g. uiBundle packages inside force-app)
@@ -404,4 +404,5 @@ const fileFilter =
     // no gitignore files
     !f.endsWith('.gitignore') &&
     // isogit uses `startsWith` for filepaths so it's possible to get a false positive
-    packageDirs.some(folderContainsPath(f));
+    inPackageDir(f);
+};

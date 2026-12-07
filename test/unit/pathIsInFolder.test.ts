@@ -13,9 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { normalize, sep } from 'node:path';
+import path, { normalize, sep } from 'node:path';
 import { expect } from 'chai';
-import { pathIsInFolder } from '../../src/shared/functions';
+import sinon from 'sinon';
+import { pathIsInAnyFolder, pathIsInFolder } from '../../src/shared/functions';
 
 describe('pathIsInFolder', () => {
   it('does not misidentify partial strings', () => {
@@ -81,5 +82,24 @@ describe('pathIsInFolder', () => {
 
   it('handles exact paths', () => {
     expect(pathIsInFolder(normalize('/foo/bar'))(normalize('/foo/bar'))).to.equal(true);
+  });
+});
+
+describe('pathIsInAnyFolder', () => {
+  it('matches a file in any of the folders', () => {
+    const inAny = pathIsInAnyFolder(['foo/bar', 'baz']);
+    expect(['foo/bar/a', 'baz/b', 'baz', 'qux/d'].map(inAny)).to.deep.equal([true, true, true, false]);
+  });
+
+  it('normalizes each folder and each file once', () => {
+    const normalizeSpy = sinon.spy(path, 'normalize');
+    try {
+      const inAny = pathIsInAnyFolder(['foo', 'bar']);
+      expect(['foo/a', 'bar/b', 'baz/c'].map(inAny)).to.deep.equal([true, true, false]);
+      // 2 folders + 3 files
+      expect(normalizeSpy.callCount).to.equal(5);
+    } finally {
+      normalizeSpy.restore();
+    }
   });
 });
