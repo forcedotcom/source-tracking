@@ -886,6 +886,9 @@ export const correctSourceMemberNames = (
   packageDirPaths: string[],
   registry: RegistryAccess
 ): RemoteChangeElement[] => {
+  // resolving every package directory is slow, so skip it unless a change can need a new name
+  if (!changes.some((change) => TYPES_WITH_SOURCEMEMBER_NAME_MISMATCH.has(change.type))) return changes;
+
   const localNamesByType = new Map<string, string[]>();
   for (const component of ComponentSet.fromSource({ fsPaths: packageDirPaths, registry }).getSourceComponents()) {
     const typeName = component.type.name;

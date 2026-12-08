@@ -1025,4 +1025,11 @@ describe('correctSourceMemberNames', () => {
 
     expect(result[0].name).to.equal('Foo');
   });
+
+  it('should not read local source when no change has a mismatched-name type', () => {
+    const changes = [makeChange('MyClass', 'ApexClass'), makeChange('MyLayout', 'Layout')];
+    const result = correctSourceMemberNames(changes, [join(tempDir, 'missing')], registry);
+
+    expect(result).to.deep.equal(changes);
+  });
 });
