@@ -290,7 +290,7 @@ export class SourceTracking extends AsyncCreatable {
   /**
    * @deprecated omit the type parameter <ChangeResult>.
    */
-  // eslint-disable-next-line @typescript-eslint/unified-signatures
+   
   public async getChanges<T extends ChangeResult>(options: ChangeOptions & { format: 'ChangeResult' }): Promise<T[]>;
   public async getChanges(
     options: ChangeOptions & { format: 'ChangeResultWithPaths' }
